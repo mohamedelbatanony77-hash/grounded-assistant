@@ -1,0 +1,4 @@
+TITLE: Appendicitis
+URL: https://example.test/appendicitis.html
+
+Appendicitis is inflammation of the appendix, a small pouch attached to the large intestine. It is often caused by a blockage inside the appendix, which then becomes infected. The main symptom is pain that starts near the belly button and moves to the lower right abdomen. Appendicitis usually needs surgery to remove the appendix. Without treatment the appendix can burst.

@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Medical Reference</title>
+<style>
+  :root {
+    --bg1: #eceafd; --bg2: #f7f6ff; --card: #ffffff; --text: #23213a; --muted: #77748f;
+    --line: #e6e3f5; --bot: #eeedfb; --accent: #6a4df0; --accent2: #5538d8;
+    --mark: #fbeeb5; --warn: #b36b00; --shadow: 0 20px 60px rgba(90, 70, 190, .16);
+  }
+  :root[data-theme="dark"] {
+    --bg1: #14122a; --bg2: #1b1838; --card: #211e3f; --text: #ecebfa; --muted: #9a97b8;
+    --line: #34305c; --bot: #2c2954; --accent: #8a74ff; --accent2: #6f58f0;
+    --mark: #5a4d1c; --warn: #e3a64a; --shadow: 0 20px 60px rgba(0, 0, 0, .45);
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { color: var(--text); background: linear-gradient(160deg, var(--bg1), var(--bg2));
+         font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Tahoma, Roboto, sans-serif;
+         display: flex; align-items: center; justify-content: center; padding: 20px; }
+
+  .app { width: 100%; max-width: 780px; height: min(860px, calc(100vh - 40px)); display: flex;
+         flex-direction: column; background: var(--card); border-radius: 28px; box-shadow: var(--shadow);
+         overflow: hidden; }
+
+  header { display: flex; align-items: center; gap: 14px; padding: 16px 22px; border-bottom: 1px solid var(--line); }
+  .logo { width: 48px; height: 48px; border-radius: 14px; flex: none; display: grid; place-items: center;
+          background: linear-gradient(145deg, var(--accent), var(--accent2)); color: #fff; }
+  .titles { flex: 1; min-width: 0; }
+  h1 { font-size: 1.15rem; margin: 0; font-weight: 650; }
+  .status { font-size: .85rem; color: var(--muted); }
+  .round { width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--line); background: var(--card);
+           color: var(--text); cursor: pointer; display: grid; place-items: center; font-size: 1.1rem; }
+  .round:hover { background: var(--bot); }
+
+  #chat { flex: 1; overflow-y: auto; padding: 22px 22px 8px; display: flex; flex-direction: column; gap: 6px; }
+  .row { display: flex; align-items: flex-end; gap: 10px; margin-bottom: 4px; }
+  .row.user { flex-direction: row-reverse; }
+  .avatar { width: 36px; height: 36px; border-radius: 50%; flex: none; display: grid; place-items: center;
+            background: var(--bot); color: var(--accent); }
+  .row.user .avatar { background: var(--line); color: var(--muted); }
+  .col { display: flex; flex-direction: column; max-width: 82%; min-width: 0; }
+  .row.user .col { align-items: flex-end; }
+  .bubble { padding: 12px 16px; border-radius: 18px; background: var(--bot); overflow-wrap: anywhere; }
+  .row.user .bubble { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; }
+  .bubble.refused { border-inline-start: 4px solid var(--warn); }
+  .time { font-size: .76rem; color: var(--muted); margin: 4px 6px 0; }
+  .tag { font-size: .72rem; letter-spacing: .04em; text-transform: uppercase; color: var(--warn);
+         font-weight: 700; margin-bottom: 4px; }
+  .bubble p { margin: 0 0 8px; }
+  .bubble p:last-child { margin-bottom: 0; }
+  sup a { color: var(--accent); font-weight: 700; text-decoration: none; padding: 0 1px; }
+  .note { font-size: .84rem; color: var(--muted); }
+  .interp { font-size: .8rem; color: var(--muted); margin-top: 6px; }
+
+  details { background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+            padding: 8px 12px; margin-top: 8px; }
+  summary { cursor: pointer; font-weight: 600; font-size: .92rem; }
+  summary .id { color: var(--muted); font-weight: 400; font-size: .78rem; margin-inline-start: 6px; }
+  details p { font-size: .9rem; margin: 8px 0 4px; }
+  mark { background: var(--mark); color: inherit; padding: 0 1px; border-radius: 3px; }
+  .meta { font-size: .8rem; color: var(--muted); }
+  .meta a { color: var(--accent); }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .chip { font: inherit; font-size: .88rem; color: var(--accent); background: var(--card);
+          border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+  .chip:hover { background: var(--bg2); }
+
+  .typing { display: inline-flex; gap: 5px; padding: 14px 16px; background: var(--bot); border-radius: 18px; }
+  .typing i { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); opacity: .35;
+              animation: blink 1s infinite; }
+  .typing i:nth-child(2) { animation-delay: .15s; } .typing i:nth-child(3) { animation-delay: .3s; }
+  @keyframes blink { 50% { opacity: 1; } }
+
+  form { margin: 10px 18px 8px; display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 18px;
+         border: 1px solid var(--line); border-radius: 999px; background: var(--card); }
+  form:focus-within { border-color: var(--accent); }
+  input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--text);
+          font: inherit; padding: 10px 0; }
+  .send { width: 46px; height: 46px; border-radius: 50%; border: 0; cursor: pointer; flex: none; color: #fff;
+          background: linear-gradient(135deg, var(--accent), var(--accent2)); display: grid; place-items: center; }
+  .send:disabled { opacity: .5; cursor: default; }
+  footer { padding: 4px 22px 14px; font-size: .76rem; color: var(--muted); text-align: center; }
+  footer a { color: var(--muted); }
+  [dir="rtl"] { text-align: right; }
+  @media (max-width: 520px) { body { padding: 0; } .app { height: 100vh; border-radius: 0; } .col { max-width: 88%; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="logo" aria-hidden="true">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    </div>
+    <div class="titles">
+      <h1>Medical Reference</h1>
+      <div class="status" id="stats">المصدر: MedlinePlus · Source: MedlinePlus</div>
+    </div>
+    <button class="round" id="theme" title="Theme" aria-label="Toggle theme">&#9680;</button>
+    <button class="round" id="clear" title="New chat" aria-label="New chat">&#8635;</button>
+  </header>
+
+  <div id="chat" aria-live="polite"></div>
+
+  <form id="form" autocomplete="off">
+    <input id="q" maxlength="500" placeholder="اكتب سؤالك هنا / Type your question" dir="auto" required>
+    <button class="send" id="go" type="submit" aria-label="Send">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M2.5 11.3 20.6 3.4c.9-.4 1.7.5 1.3 1.4L14 21.6c-.4.9-1.7.8-2-.2l-1.7-6.2-6.2-1.7c-1-.3-1.1-1.6-.1-2z"/></svg>
+    </button>
+  </form>
+  <footer>
+    <div dir="ltr">Source: <a href="https://medlineplus.gov/" target="_blank" rel="noopener">MedlinePlus</a>, U.S. National Library of Medicine. General information, not diagnosis or treatment.</div>
+    <div dir="rtl">معلومات عامة وليست تشخيصًا أو علاجًا.</div>
+  </footer>
+</div>
+
+<script>
+const chat = document.getElementById("chat");
+const input = document.getElementById("q");
+const go = document.getElementById("go");
+
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text !== undefined) n.textContent = text;
+  return n;
+}
+const clock = () => new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+
+const BOT_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+const USER_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg>';
+
+function addRow(who, build) {
+  const row = el("div", "row " + who);
+  const av = el("div", "avatar"); av.innerHTML = who === "bot" ? BOT_ICON : USER_ICON;
+  const col = el("div", "col");
+  const bubble = build(col);
+  col.append(el("div", "time", clock()));
+  row.append(av, col);
+  chat.append(row);
+  chat.scrollTop = chat.scrollHeight;
+  return row;
+}
+
+function userMessage(text) {
+  addRow("user", col => { const b = el("div", "bubble", text); b.dir = "auto"; col.append(b); return b; });
+}
+
+function welcome() {
+  addRow("bot", col => {
+    const b = el("div", "bubble");
+    const p1 = el("p", "", "اسألني سؤالًا طبيًا عامًا بالعربي أو الإنجليزي. أجيب من نصوص MedlinePlus فقط، وأذكر الفقرة التي أخذت منها كل جملة.");
+    p1.dir = "rtl";
+    const p2 = el("p", "note", "Ask a general medical question in Arabic or English. I answer only from MedlinePlus text and show which passage each sentence came from.");
+    b.append(p1, p2);
+    const chips = el("div", "chips");
+    ["What is glaucoma?", "ما هي أعراض الربو؟", "What causes kidney stones?", "هل أوقف دواء الضغط؟"].forEach(t => {
+      const c = el("button", "chip", t); c.type = "button"; c.dir = "auto";
+      c.addEventListener("click", () => send(t));
+      chips.append(c);
+    });
+    b.append(chips);
+    col.append(b);
+    return b;
+  });
+}
+
+function typingRow() {
+  return addRow("bot", col => { const t = el("div", "typing"); t.append(el("i"), el("i"), el("i")); col.append(t); return t; });
+}
+
+async function send(question) {
+  input.value = "";
+  userMessage(question);
+  go.disabled = true;
+  const typing = typingRow();
+  try {
+    const r = await fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" },
+                                        body: JSON.stringify({ question }) });
+    if (!r.ok) throw new Error("server returned " + r.status);
+    const data = await r.json();
+    typing.remove();
+    botMessage(data);
+  } catch (err) {
+    typing.remove();
+    addRow("bot", col => { const b = el("div", "bubble refused", "Something went wrong: " + err.message); col.append(b); return b; });
+  } finally {
+    go.disabled = false;
+    input.focus();
+  }
+}
+
+function botMessage(d) {
+  addRow("bot", col => {
+    if (d.status === "refused") {
+      const b = el("div", "bubble refused");
+      const ar = d.lang === "ar";
+      b.append(el("div", "tag", d.reason === "advice"
+        ? (ar ? "لم تتم الإجابة: طلب نصيحة طبية" : "Not answered: advice request")
+        : (ar ? "لم تتم الإجابة: غير موجود في المصادر" : "Not answered: not in the sources")));
+      const t = el("div", "", d.text); t.dir = "auto";
+      b.append(t);
+      col.append(b);
+      return b;
+    }
+
+    const b = el("div", "bubble");
+    const p = el("p"); p.dir = "ltr";
+    d.sentences.forEach((s, i) => {
+      if (i) p.append(" ");
+      p.append(s.text);
+      const sup = el("sup");
+      const a = el("a", "", "[" + s.cite + "]");
+      a.href = "#"; a.addEventListener("click", e => {
+        e.preventDefault();
+        const box = col.querySelector("#src-" + s.cite); box.open = true; box.scrollIntoView({ block: "nearest" });
+      });
+      sup.append(a); p.append(sup);
+    });
+    const note = el("p", "note", d.notice); note.dir = "auto";
+    b.append(p, note);
+    if (d.interpreted) b.append(el("div", "interp", "Understood as: " + d.interpreted.replace(/zzunknown/g, "?")));
+    col.append(b);
+
+    d.sources.forEach(src => {
+      const box = el("details"); box.id = "src-" + src.n;
+      const sum = el("summary", "", "[" + src.n + "] " + src.title);
+      sum.append(el("span", "id", src.id));
+      box.append(sum);
+      const used = d.sentences.filter(s => s.cite === src.n).map(s => s.text);
+      box.append(highlight(src.passage, used));
+      const meta = el("div", "meta", "Match score " + src.score + " \u00b7 ");
+      const link = el("a", "", "Full topic page");
+      link.href = src.url; link.target = "_blank"; link.rel = "noopener";
+      meta.append(link); box.append(meta);
+      col.append(box);
+    });
+    return b;
+  });
+}
+
+// the whole passage, with the sentences that were used marked
+function highlight(passage, used) {
+  const p = el("p"); p.dir = "ltr";
+  const spans = used.map(u => [passage.indexOf(u), u.length]).filter(x => x[0] >= 0).sort((a, b) => a[0] - b[0]);
+  let pos = 0;
+  spans.forEach(([start, len]) => {
+    if (start < pos) return;
+    p.append(passage.slice(pos, start));
+    p.append(el("mark", "", passage.slice(start, start + len)));
+    pos = start + len;
+  });
+  p.append(passage.slice(pos));
+  return p;
+}
+
+document.getElementById("form").addEventListener("submit", e => {
+  e.preventDefault();
+  const q = input.value.trim();
+  if (q && !go.disabled) send(q);
+});
+
+// theme: follow the system, remember the manual choice
+const root = document.documentElement;
+function setTheme(t) { root.dataset.theme = t; try { localStorage.setItem("theme", t); } catch (e) {} }
+let saved = null; try { saved = localStorage.getItem("theme"); } catch (e) {}
+root.dataset.theme = saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+document.getElementById("theme").addEventListener("click", () => setTheme(root.dataset.theme === "dark" ? "light" : "dark"));
+document.getElementById("clear").addEventListener("click", () => { chat.replaceChildren(); welcome(); });
+
+fetch("/api/stats").then(r => r.json()).then(s => {
+  document.getElementById("stats").textContent = "MedlinePlus · " + s.topics + " topics, " + s.passages + " passages";
+}).catch(() => {});
+
+welcome();
+</script>
+</body>
+</html>
